@@ -1,5 +1,7 @@
 # surfacing-mcp
 
+[![Surfacing Feelings MCP server on Glama](https://glama.ai/mcp/connectors/com.surfacingapp/feelings/badges/score.svg)](https://glama.ai/mcp/connectors/com.surfacingapp/feelings)
+
 The Surfacing feelings vocabulary as a remote MCP server: 833 feeling words in 22 categories and
 537 body sensations in 18 regions, so AI assistants can help people name what they feel, in all 46
 languages the app ships (optional `language` argument, BCP-47). A fifth tool, `get_app_info`, returns
@@ -55,7 +57,7 @@ Registry versions are permanent. Test before publishing. The registry login JWT 
 Deployed 2026-10-01. v1.1.0 (languages + get_app_info) built and tested on branch v1.1-langs, NOT deployed: the operator picks the deploy time.
 
 ## Listed on
-- [Glama](https://glama.ai/mcp/connectors/com.surfacingapp/feelings)
+- [Glama](https://glama.ai/mcp/connectors/com.surfacingapp/feelings): browse the tools, check the quality score, and try the server online with the [MCP Inspector](https://glama.ai/mcp/inspector) before you connect it.
 - [Official MCP Registry](https://registry.modelcontextprotocol.io/) as `com.surfacingapp/feelings`
 - Claude connectors directory
 

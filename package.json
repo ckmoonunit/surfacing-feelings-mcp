@@ -1,0 +1,14 @@
+{
+  "name": "surfacing-mcp",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Surfacing feelings vocabulary as a remote MCP server (Cloudflare Worker). Read-only, stores nothing.",
+  "scripts": {
+    "build-data": "node scripts/build-data.mjs",
+    "test": "node --test test/*.test.mjs",
+    "dev": "npx wrangler dev",
+    "deploy": "npm run build-data && npm test && npx wrangler deploy",
+    "smoke": "node test/smoke.mjs"
+  }
+}

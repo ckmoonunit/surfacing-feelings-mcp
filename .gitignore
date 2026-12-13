@@ -1,0 +1,30 @@
+# --- Secrets & environment (NEVER commit these) ---
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+secrets.json
+
+# --- Dependencies ---
+node_modules/
+__pycache__/
+*.py[cod]
+venv/
+.venv/
+
+# --- Build output ---
+dist/
+build/
+out/
+*.log
+
+# --- OS & editor cruft ---
+.DS_Store
+Thumbs.db
+*.swp
+.vscode/
+.idea/
+
+# --- Cloudflare wrangler local state ---
+.wrangler/

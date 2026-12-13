@@ -1,0 +1,12 @@
+name = "surfacing-mcp"
+main = "src/index.js"
+compatibility_date = "2026-09-01"
+# The public address since 2026-12-02. workers.dev stays on: people already connected, the MCP registry and the Claude
+# directory submission use it.
+workers_dev = true
+routes = [{ pattern = "surfacing-mcp.knightdevelopers.com", custom_domain = true }]
+
+# Privacy: no request logging. Leave observability OFF and add no storage bindings
+# (KV, D1, R2, Durable Objects). The server stores nothing by design.
+[observability]
+enabled = false

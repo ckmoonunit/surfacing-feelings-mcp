@@ -1,0 +1,14 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "com.surfacingapp/feelings",
+  "title": "Surfacing Feelings",
+  "description": "Helps people name what they feel: 833 words and 537 body sensations in 46 languages.",
+  "version": "1.1.0",
+  "websiteUrl": "https://surfacingapp.com/feelings.html",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://surfacing-mcp.knightdevelopers.com/mcp"
+    }
+  ]
+}

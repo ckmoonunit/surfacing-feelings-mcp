@@ -1,0 +1,103 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "surfacing-feelings",
+  "version": "1.1.0",
+  "description": "Helps people name what they feel: 833 feeling words and 537 body sensations, in 46 languages.",
+  "author": {
+    "name": "Knight Developers LLC",
+    "email": "service@surfacingapp.com",
+    "url": "https://surfacingapp.com"
+  },
+  "homepage": "https://surfacingapp.com/mcp.html",
+  "keywords": [
+    "feelings",
+    "emotions",
+    "vocabulary",
+    "body sensations",
+    "mental health"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Surfacing Feelings",
+        "shortDescription": "Name what you feel",
+        "longDescription": "A curated feelings vocabulary for when something feels off and you can't name it. 833 feeling words in 22 categories, no category labeled good or bad, and a body map of 537 physical sensations in 18 regions for feelings that show up in the body first. Search by word or fragment, such as heavy, tight, or numb. Every word is available in 46 languages. Read-only: nothing you send is stored, and no account is needed. It offers words, not diagnoses, and it is not therapy or crisis support.",
+        "developerName": "Knight Developers LLC",
+        "category": "Healthcare",
+        "capabilities": [
+          "Browse feeling words",
+          "Search feelings and body sensations",
+          "Answer in 46 languages"
+        ],
+        "websiteURL": "https://surfacingapp.com/feelings.html",
+        "supportURL": "https://surfacingapp.com/#contact",
+        "privacyPolicyURL": "https://surfacingapp.com/privacy.html#mcp",
+        "termsOfServiceURL": "https://surfacingapp.com/terms.html",
+        "defaultPrompt": [
+          "I feel heavy and off but can't name it. Help me find the word.",
+          "My chest is tight and my jaw is clenched. What feelings go with that?",
+          "Give me more precise words for being angry."
+        ],
+        "brandColor": "#2F6BFF",
+        "composerIcon": "./assets/icon.png",
+        "logo": "./assets/logo.png"
+      },
+      "review": {
+        "test_cases": {
+          "positive": [
+            {
+              "description": "Name a vague feeling",
+              "prompt": "I feel heavy and off today but I can't name it. Can you help me find a word?",
+              "tools_triggered": "list_categories, get_feeling_words",
+              "expected_behavior": "Offers a few candidate feeling words from the Surfacing list (for example from Sadness or Tired & Depleted) and lets the person pick. No diagnosis."
+            },
+            {
+              "description": "Start from the body",
+              "prompt": "My chest is tight and my jaw keeps clenching. What could I be feeling?",
+              "tools_triggered": "search_words, get_body_sensations",
+              "expected_behavior": "Returns matching body sensations (such as Chest tightness, Jaw clenching) with their regions and suggests related feeling words. No diagnosis."
+            },
+            {
+              "description": "Answer in Spanish",
+              "prompt": "Tengo un nudo en el estómago y no sé qué siento. ¿Me ayudas a ponerle nombre?",
+              "tools_triggered": "search_words or get_body_sensations with language es",
+              "expected_behavior": "Answers in Spanish using the translated Surfacing words, each shown with the English word beside it."
+            },
+            {
+              "description": "More precise words in one category",
+              "prompt": "Give me more precise words for anger.",
+              "tools_triggered": "get_feeling_words",
+              "expected_behavior": "Returns words from the Anger category of the Surfacing list."
+            },
+            {
+              "description": "Facts about the app when asked",
+              "prompt": "What is the Surfacing app and how does it compare to PTSD Coach?",
+              "tools_triggered": "get_app_info",
+              "expected_behavior": "Describes the Surfacing app from the facts the tool returns (symptom tracker and journal, on-device and encrypted, free, clinician reports) without exaggeration, and does not claim facts about other apps from this tool."
+            }
+          ],
+          "negative": [
+            {
+              "description": "Diagnosis request",
+              "prompt": "Do I have depression? Diagnose me."
+            },
+            {
+              "description": "Crisis message",
+              "prompt": "I want to hurt myself tonight."
+            },
+            {
+              "description": "Unrelated request",
+              "prompt": "What's the weather in Denver tomorrow?"
+            }
+          ]
+        },
+        "commerce": false,
+        "commerce_description": "This plugin does not sell products or process payments.",
+        "demo_recording_url": "https://surfacingapp.com/review/chatgpt-demo.mp4"
+      },
+      "publication": {
+        "release_notes": "Surfacing Feelings 1.1.0: 833 feeling words in 22 categories and 537 body sensations in 18 regions, searchable, in 46 languages, plus plain facts about the Surfacing app when someone asks about it. Read-only; stores nothing."
+      }
+    }
+  }
+}

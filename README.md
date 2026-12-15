@@ -60,6 +60,7 @@ Deployed 2026-10-01. v1.1.0 (languages + get_app_info) built and tested on branc
 - [Glama](https://glama.ai/mcp/connectors/com.surfacingapp/feelings): browse the tools, check the quality score, and try the server online with the [MCP Inspector](https://glama.ai/mcp/inspector) before you connect it.
 - [Official MCP Registry](https://registry.modelcontextprotocol.io/) as `com.surfacingapp/feelings`
 - Claude connectors directory
+- [ChatGPT plugins](https://chatgpt.com/plugins/plugin_asdk_app_6b1c40d76f2c81919ba6048668a614c2): published by Knight Developers LLC; click Connect in ChatGPT.
 
 ## License
 Copyright Knight Developers LLC. All rights reserved. The source is public so the server can be read and audited.

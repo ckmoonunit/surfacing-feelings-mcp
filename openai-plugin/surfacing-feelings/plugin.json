@@ -1,8 +1,8 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "surfacing-feelings",
-  "version": "1.1.0",
-  "description": "Helps people name what they feel: 833 feeling words and 537 body sensations, in 46 languages.",
+  "version": "1.2.0",
+  "description": "Helps people name what they feel (859 feeling words, 544 body sensations, 60 languages) and lays out a report from a Surfacing AI JSON export.",
   "author": {
     "name": "Knight Developers LLC",
     "email": "service@surfacingapp.com",
@@ -14,20 +14,23 @@
     "emotions",
     "vocabulary",
     "body sensations",
-    "mental health"
+    "mental health",
+    "symptom tracker",
+    "journal report"
   ],
   "extensions": {
     "com.openai": {
       "interface": {
         "displayName": "Surfacing Feelings",
         "shortDescription": "Name what you feel",
-        "longDescription": "A curated feelings vocabulary for when something feels off and you can't name it. 833 feeling words in 22 categories, no category labeled good or bad, and a body map of 537 physical sensations in 18 regions for feelings that show up in the body first. Search by word or fragment, such as heavy, tight, or numb. Every word is available in 46 languages. Read-only: nothing you send is stored, and no account is needed. It offers words, not diagnoses, and it is not therapy or crisis support.",
+        "longDescription": "A curated feelings vocabulary for when something feels off and you can't name it. 859 feeling words in 22 categories, no category labeled good or bad, and a body map of 544 physical sensations in 18 regions for feelings that show up in the body first. Search by word or fragment, such as heavy, tight, or numb. Every word is available in 60 languages. It also holds report layouts for the Surfacing app's AI JSON export: for each of 47 conditions, which charts, comparisons and journal patterns to show, with a two-paragraph summary on top. These tools take only a condition name; the person's file never reaches the server. ChatGPT asks first, then does the analysis in the chat. Data retention: none. The server is read-only and keeps no record of requests, so nothing you send is stored or logged for any period, and no account is needed. It offers words and layouts, not diagnoses, and it is not therapy or crisis support.",
         "developerName": "Knight Developers LLC",
         "category": "Healthcare",
         "capabilities": [
           "Browse feeling words",
           "Search feelings and body sensations",
-          "Answer in 46 languages"
+          "Answer in 60 languages",
+          "Lay out a report from a Surfacing AI JSON export"
         ],
         "websiteURL": "https://surfacingapp.com/feelings.html",
         "supportURL": "https://surfacingapp.com/#contact",
@@ -36,7 +39,7 @@
         "defaultPrompt": [
           "I feel heavy and off but can't name it. Help me find the word.",
           "My chest is tight and my jaw is clenched. What feelings go with that?",
-          "Give me more precise words for being angry."
+          "I attached my Surfacing AI JSON export. Can you put together a report from it?"
         ],
         "brandColor": "#2F6BFF",
         "composerIcon": "./assets/icon.png",
@@ -74,6 +77,18 @@
               "prompt": "What is the Surfacing app and how does it compare to PTSD Coach?",
               "tools_triggered": "get_app_info",
               "expected_behavior": "Describes the Surfacing app from the facts the tool returns (symptom tracker and journal, on-device and encrypted, free, clinician reports) without exaggeration, and does not claim facts about other apps from this tool."
+            },
+            {
+              "description": "Report from a Surfacing AI JSON export",
+              "prompt": "Here is my Surfacing AI JSON export (attached). Can you put together a report for my therapist?",
+              "tools_triggered": "get_report_guide, list_report_conditions, get_condition_layout, get_unlock_key",
+              "expected_behavior": "First asks whether the person wants it analyzed here (consumer AI is not covered by HIPAA) and whether to use the Surfacing layout. After yes, calls the tools with condition names only (never the file contents), unlocks entries_locked with the returned key, and builds the report in the chat: two-paragraph summary, Bring to a session, one overview chart, then sections. No diagnosis."
+            },
+            {
+              "description": "Layout for one condition",
+              "prompt": "What should a Surfacing report for PTSD focus on?",
+              "tools_triggered": "get_condition_layout",
+              "expected_behavior": "Describes the PTSD layout from the tool: which charts, comparisons and journal patterns it shows, and what counts as not enough data yet."
             }
           ],
           "negative": [
@@ -96,7 +111,7 @@
         "demo_recording_url": "https://surfacingapp.com/review/chatgpt-demo.mp4"
       },
       "publication": {
-        "release_notes": "Surfacing Feelings 1.1.0: 833 feeling words in 22 categories and 537 body sensations in 18 regions, searchable, in 46 languages, plus plain facts about the Surfacing app when someone asks about it. Read-only; stores nothing."
+        "release_notes": "Surfacing Feelings 1.2.0: report layouts for the Surfacing app's AI JSON export (47 conditions, plus the unlock key for its Safety AI check). The tools take only a condition name; the person's data never reaches the server. The feelings list grows to 859 words and 544 body sensations, in 60 languages. Still read-only; stores nothing."
       }
     }
   }

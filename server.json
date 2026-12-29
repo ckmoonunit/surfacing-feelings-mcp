@@ -3,17 +3,17 @@
   "name": "com.surfacingapp/feelings",
   "title": "Surfacing Feelings",
   "description": "Feeling words, body sensations and AI JSON report layouts from the Surfacing app, in 60 languages.",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "websiteUrl": "https://surfacingapp.com/feelings.html",
   "remotes": [
     {
       "type": "streamable-http",
-      "url": "https://surfacing-mcp.knightdevelopers.com/mcp"
+      "url": "https://mcp.surfacingapp.com/mcp"
     }
   ],
   "icons": [
     {
-      "src": "https://surfacing-mcp.knightdevelopers.com/icon.png",
+      "src": "https://mcp.surfacingapp.com/icon.png",
       "mimeType": "image/png",
       "sizes": [
         "192x192"

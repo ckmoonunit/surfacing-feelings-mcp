@@ -13,6 +13,11 @@ export const REPORT_GUIDE = layoutsData.guide;
 
 export const GENERIC_LAYOUT = layoutsData.generic;
 
+// The fill-in report page (docs/ai-layout-panel/TEMPLATE.html in the app repo): the AI fills its one DATA object.
+export const REPORT_TEMPLATE = layoutsData.template;
+export const TEMPLATE_LEAD = 'REPORT TEMPLATE: build the report by filling DATA in this page (the comment above DATA lists every field and chart type), then return the whole page. Do not write chart code.';
+export const GUIDE_WITH_TEMPLATE = `${REPORT_GUIDE}\n\n==========\n${TEMPLATE_LEAD}\n==========\n\n${REPORT_TEMPLATE}`;
+
 // Lookup: exact id, then the full name, then a part of the name ("Grief" in "Grief / Bereavement", "OCD" in
 // "OCD (General)"), then an app alias, then a whole word of the name ("panic", "bipolar"). Several hits at the first tier that has any = ambiguous.
 export function resolveCondition(layouts, input) {

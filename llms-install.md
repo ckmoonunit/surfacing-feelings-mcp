@@ -9,7 +9,7 @@ Add it to the MCP settings as a remote (Streamable HTTP) server:
   "mcpServers": {
     "surfacing-feelings": {
       "type": "streamableHttp",
-      "url": "https://surfacing-mcp.knightdevelopers.com/mcp"
+      "url": "https://mcp.surfacingapp.com/mcp"
     }
   }
 }

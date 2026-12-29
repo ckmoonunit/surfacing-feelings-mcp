@@ -4,9 +4,9 @@
 // The report tools (src/report.js) take only a condition name: the user's data never comes here.
 // The one optional exception is an aggregate per-day, per-condition layout counter (src/counts.js), OFF by default.
 
-import { REPORT_GUIDE, UNLOCK_TEXT, layoutResult, listConditionsText } from './report.js';
+import { GUIDE_WITH_TEMPLATE, UNLOCK_TEXT, layoutResult, listConditionsText } from './report.js';
 
-export const SERVER_VERSION = '1.2.0';
+export const SERVER_VERSION = '1.2.1';
 const SUPPORTED_VERSIONS = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05'];
 
 const PAGE = 'https://surfacingapp.com/feelings.html';
@@ -108,13 +108,13 @@ export const TOOLS = [
     'Lists every category in the Surfacing feelings list (859 curated feeling words), with example words, plus every body region for physical sensations. Available in 60 languages. Relevant when someone is trying to name or understand what they feel, for example "I feel off" or "I can\'t describe it".',
     { language: languageProp }),
   tool('get_feeling_words', 'Get the feeling words in a category',
-    'Returns every word in one category of the Surfacing feelings list, such as "Sadness", "Fear & Anxiety", "Contempt & Malice", or "Calm & Grounded", in English or one of 45 other languages. Relevant when someone wants a more precise word for a feeling.',
+    'Returns every word in one category of the Surfacing feelings list, such as "Sadness", "Fear & Anxiety", "Contempt & Malice", or "Calm & Grounded", in English or one of 59 other languages. Relevant when someone wants a more precise word for a feeling.',
     {
       category: { type: 'string', maxLength: 100, description: 'Category name in English or in the requested language, for example "Overwhelmed", "Relational Hurt", or "Tristeza".' },
       language: languageProp,
     }, ['category']),
   tool('get_body_sensations', 'Get the physical sensations for a body region',
-    'Returns the physical sensations people report in one body region of the Surfacing body map, such as "Heart & Chest", "Stomach", or "Face & Expression", in English or one of 45 other languages. Relevant when someone describes a feeling through their body, for example "my chest is tight" or "my jaw is clenched".',
+    'Returns the physical sensations people report in one body region of the Surfacing body map, such as "Heart & Chest", "Stomach", or "Face & Expression", in English or one of 59 other languages. Relevant when someone describes a feeling through their body, for example "my chest is tight" or "my jaw is clenched".',
     {
       region: { type: 'string', maxLength: 100, description: 'Body region name in English or in the requested language, for example "Breathing", "Legs & Feet", or "Estómago".' },
       language: languageProp,
@@ -212,7 +212,7 @@ export function callTool(data, name, args = {}, opts = {}) {
   if (!TOOLS.some(t => t.name === name)) return null;
   switch (name) {
     case 'get_report_guide':
-      return text(REPORT_GUIDE, false, false);
+      return text(GUIDE_WITH_TEMPLATE, false, false);
     case 'list_report_conditions':
       return text(listConditionsText(data.layouts), false, false);
     case 'get_unlock_key':
@@ -295,7 +295,7 @@ export function handleMessage(data, msg, opts = {}) {
       return rpcResult(id, {
         protocolVersion: SUPPORTED_VERSIONS.includes(asked) ? asked : SUPPORTED_VERSIONS[0],
         capabilities: { tools: { listChanged: false } },
-        serverInfo: { name: 'surfacing-feelings', title: 'Surfacing Feelings', version: SERVER_VERSION, websiteUrl: 'https://surfacingapp.com', icons: [{ src: 'https://surfacing-mcp.knightdevelopers.com/icon.png', mimeType: 'image/png', sizes: ['192x192'] }] },
+        serverInfo: { name: 'surfacing-feelings', title: 'Surfacing Feelings', version: SERVER_VERSION, websiteUrl: 'https://surfacingapp.com', icons: [{ src: 'https://mcp.surfacingapp.com/icon.png', mimeType: 'image/png', sizes: ['192x192'] }] },
         instructions: INSTRUCTIONS,
       });
     }

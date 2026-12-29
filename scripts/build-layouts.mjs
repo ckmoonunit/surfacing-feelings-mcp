@@ -70,6 +70,10 @@ if (extra.length) throw new Error(`Layouts with no condition in CONDITION_GROUPS
 const guide = readFileSync(join(DIR, 'GUIDE.md'), 'utf8').trim();
 const generic = readFileSync(join(DIR, 'GENERIC.md'), 'utf8').trim();
 if (DASH.test(guide) || DASH.test(generic)) throw new Error('GUIDE.md or GENERIC.md has an em or en dash');
-writeFileSync(join(ROOT, 'src/layouts.json'), JSON.stringify({ source, guide, generic, conditions }) + '\n');
+// 12/29: the fill-in report page (one DATA slot, the app's chart look). get_report_guide appends it; GET /report/template serves it.
+const template = readFileSync(join(DIR, 'TEMPLATE.html'), 'utf8').trim();
+if (DASH.test(template)) throw new Error('TEMPLATE.html has an em or en dash');
+if (!/const DATA = \/\*FILL\*\/[\s\S]*\/\*END\*\/;/.test(template)) throw new Error('TEMPLATE.html has no DATA slot');
+writeFileSync(join(ROOT, 'src/layouts.json'), JSON.stringify({ source, guide, generic, template, conditions }) + '\n');
 const bytes = conditions.reduce((n, c) => n + c.layout.length, 0);
 console.log(`src/layouts.json: ${conditions.length} condition layouts, ${Math.round(bytes / 1024)} KB of text (app ${source})`);

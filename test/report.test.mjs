@@ -202,3 +202,46 @@ test('GET /report/<ids> returns the guide plus each layout, and writes nothing',
   const bare = await (await worker.fetch(new Request('https://x/report'), {}, {})).text();
   assert.match(bare, /ptsd\+grief/);
 });
+
+test('the server serves its icon (connectors show it): /favicon.ico, /icon.png and serverInfo.icons', async () => {
+  const { default: worker } = await import('../src/index.js');
+  for (const [p, type] of [['/favicon.ico', 'image/x-icon'], ['/icon.png', 'image/png']]) {
+    const r = await worker.fetch(new Request('https://x' + p), {}, {});
+    assert.equal(r.status, 200, p);
+    assert.equal(r.headers.get('Content-Type'), type, p);
+    assert.ok((await r.arrayBuffer()).byteLength > 1000, p);
+  }
+  const init = handleMessage({}, { jsonrpc: '2.0', id: 1, method: 'initialize', params: { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 't', version: '1' } } });
+  assert.ok(init.result.serverInfo.icons?.[0]?.src?.endsWith('/icon.png'));
+});
+
+test('the fill-in report template is in layouts.json with its DATA slot, the icon link and no dashes', () => {
+  const t = layouts.template;
+  assert.ok(typeof t === 'string' && t.length > 10000, 'template present');
+  assert.match(t, /^<!DOCTYPE html>/);
+  assert.match(t, /const DATA = \/\*FILL\*\/[\s\S]*?\/\*END\*\/;/);
+  assert.equal(t.split('/*FILL*/').length, 2, 'exactly one DATA slot');
+  assert.match(t, /<link rel="icon" href="https:\/\/mcp\.surfacingapp\.com\/icon\.png">/);
+  assert.doesNotMatch(t, DASH);
+  assert.doesNotMatch(t, /<script[^>]+src=|<link[^>]+stylesheet|@import|fonts\.googleapis/, 'self-contained');
+  for (const type of ['line', 'bars', 'stacked_bars', 'heatmap', 'timeline', 'dot_compare', 'scatter']) assert.ok(t.includes(type), type);
+});
+
+test('get_report_guide output ends with the template and a one-line lead; its description does not mention it', () => {
+  const out = textOf(call('get_report_guide', {}));
+  assert.ok(out.startsWith(REPORT_GUIDE));
+  assert.match(out, /build the report by filling DATA in this page/);
+  assert.ok(out.endsWith(layouts.template));
+  assert.match(out, /report\/template/, 'the guide names the web copy');
+  assert.doesNotMatch(TOOLS.find(t => t.name === 'get_report_guide').description, /template|DATA/);
+});
+
+test('GET /report/template returns the template as HTML with CORS, and is not read as a condition id', async () => {
+  const res = await worker.fetch(new Request('https://x/report/template'), {}, {});
+  assert.equal(res.status, 200);
+  assert.equal(res.headers.get('Content-Type'), 'text/html; charset=utf-8');
+  assert.equal(res.headers.get('Access-Control-Allow-Origin'), '*');
+  const t = await res.text();
+  assert.equal(t, layouts.template);
+  assert.doesNotMatch(t, /LAYOUT FOR:/);
+});

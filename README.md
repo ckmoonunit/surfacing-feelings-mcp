@@ -24,7 +24,7 @@ The report tools return HOW to analyze and lay out the data. The chatbot does al
 user's file. Tool inputs never carry user data: the only input is a condition id or name, and the tool descriptions
 and instructions tell the AI not to send entries, journal text or any personal data.
 
-- Endpoint: https://surfacing-mcp.knightdevelopers.com/mcp (Streamable HTTP, no auth)
+- Endpoint: https://mcp.surfacingapp.com/mcp (Streamable HTTP, no auth)
 - Docs page: https://surfacingapp.com/mcp.html
 - Privacy: https://surfacingapp.com/privacy.html#mcp
 - Registry name: `com.surfacingapp/feelings` (domain-verified via surfacingapp.com/.well-known/mcp-registry-auth)

@@ -197,3 +197,10 @@ test('openai-apps-challenge: 404 without a token, exact token when set', async (
   assert.equal(r.status, 200);
   assert.equal(await r.text(), 'tok123');
 });
+
+test('every count in tool descriptions and instructions matches the data (an AI caught 45 vs 60 on 12/29)', () => {
+  const langs = data.languages.length + 1;
+  const all = TOOLS.map(t => t.description).join('\n');
+  for (const m of all.matchAll(/(\d+) other languages/g)) assert.equal(+m[1], langs - 1, m[0]);
+  for (const m of all.matchAll(/(\d+) languages/g)) if (!/other/.test(all.slice(m.index - 6, m.index))) assert.equal(+m[1], langs, m[0]);
+});

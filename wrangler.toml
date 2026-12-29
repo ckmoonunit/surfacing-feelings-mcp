@@ -4,7 +4,11 @@ compatibility_date = "2026-09-01"
 # The public address since 2026-12-02. workers.dev stays on: people already connected, the MCP registry and the Claude
 # directory submission use it.
 workers_dev = true
-routes = [{ pattern = "surfacing-mcp.knightdevelopers.com", custom_domain = true }]
+routes = [
+  { pattern = "surfacing-mcp.knightdevelopers.com", custom_domain = true },
+  # mcp.surfacingapp.com: Cloudflare for SaaS custom hostname on the knightdevelopers.com zone (fallback origin saas-origin), so the server sits on the app's own domain and picks up its icon.
+  { pattern = "mcp.surfacingapp.com/*", zone_name = "knightdevelopers.com" },
+]
 
 # Privacy: no request logging. Leave observability OFF and add no storage bindings
 # (KV, D1, R2, Durable Objects). The server stores nothing by design.

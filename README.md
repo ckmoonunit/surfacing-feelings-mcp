@@ -65,6 +65,14 @@ no IP, headers, request body, user agent or time of day, and never the raw input
 `COUNT_LAYOUTS = "1"` AND a D1 binding `LAYOUT_COUNTS` (table: migrations/0001_layout_counts.sql) both exist.
 Neither is set. It stays off until privacy.html section 8 says the server keeps these counts.
 
+## Connect
+
+Remote, Streamable HTTP, no sign-in: `https://mcp.surfacingapp.com/mcp`
+
+- Claude: Settings, Connectors, Add custom connector, paste the URL.
+- Gemini CLI: `gemini extensions install https://github.com/ckmoonunit/surfacing-feelings-mcp`
+- Any other MCP client: add the URL as a remote (HTTP) server.
+
 ## Usage
 ```
 npm test                      # unit tests (node:test)

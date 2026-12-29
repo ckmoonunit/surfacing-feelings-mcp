@@ -1,0 +1,10 @@
+{
+  "name": "surfacing-feelings",
+  "version": "1.2.1",
+  "description": "Feeling words and body sensations in 60 languages, plus report layouts for a Surfacing mental health journal export. Remote, no sign-in, stores nothing.",
+  "mcpServers": {
+    "surfacing-feelings": {
+      "httpUrl": "https://mcp.surfacingapp.com/mcp"
+    }
+  }
+}

@@ -3,6 +3,8 @@
 # surfacing-mcp
 
 [![Surfacing Feelings MCP server on Glama](https://glama.ai/mcp/connectors/com.surfacingapp/feelings/badges/score.svg)](https://glama.ai/mcp/connectors/com.surfacingapp/feelings)
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-ckmoonunit-surfacing-feelings-mcp-e99af525/badge.svg)](https://www.tensorblock.co/mcp/servers/github-ckmoonunit-surfacing-feelings-mcp-e99af525)
+
 
 The Surfacing feelings vocabulary as a remote MCP server: 859 feeling words in 22 categories and
 544 body sensations in 18 regions, so AI assistants can help people name what they feel, in all 60

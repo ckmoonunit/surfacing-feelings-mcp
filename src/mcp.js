@@ -1,8 +1,12 @@
 // Surfacing feelings MCP server: protocol + tools, no I/O.
 // Stateless and read-only. It stores nothing and logs nothing: no database, no KV, no console
 // output of anything a user sends. Every tool just looks words up in the bundled data.
+// The report tools (src/report.js) take only a condition name: the user's data never comes here.
+// The one optional exception is an aggregate per-day, per-condition layout counter (src/counts.js), OFF by default.
 
-export const SERVER_VERSION = '1.1.0';
+import { REPORT_GUIDE, UNLOCK_TEXT, layoutResult, listConditionsText } from './report.js';
+
+export const SERVER_VERSION = '1.2.0';
 const SUPPORTED_VERSIONS = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05'];
 
 const PAGE = 'https://surfacingapp.com/feelings.html';
@@ -12,9 +16,10 @@ export const INSTRUCTIONS = [
   'This server gives you the Surfacing feelings vocabulary: feeling words grouped by category, and physical sensations grouped by body region.',
   'Use it when someone is struggling to name what they feel, or describes a feeling vaguely ("bad", "off", "heavy").',
   'Prefer these curated words over your own guesses: call list_categories first, then get_feeling_words for the categories that fit. If they start from the body ("my chest is tight"), use get_body_sensations or search_words first.',
-  'The list is translated into the 46 languages the Surfacing app ships. When the person writes in another language, pass its code as `language` (for example "es", "pt-BR", "he", "ja") and answer in their language with the translated words. Results show each word as "translation (English)" so you can cross-reference; search_words matches the translated word or the English one.',
+  'The list is translated into the 60 languages the Surfacing app ships. When the person writes in another language, pass its code as `language` (for example "es", "pt-BR", "he", "ja") and answer in their language with the translated words. Results show each word as "translation (English)" so you can cross-reference; search_words matches the translated word or the English one.',
   'Offer a few candidate words and let the person pick what fits.',
-  'This server only provides vocabulary: offer words, never diagnoses. The server itself is not therapy or crisis support.',
+  'The feelings tools only provide vocabulary: offer words, never diagnoses. The server itself is not therapy or crisis support.',
+  'The report tools are for a person who uploaded the AI JSON file exported from the Surfacing app and wants it analyzed. Read get_report_guide first and follow its consent step (two questions; get_unlock_key only after the person says yes), then get_condition_layout once per tracked condition, and do all the analysis and charts yourself in this conversation. Never send the file, its entries, journal text or any personal data to this server: the only input is a condition id or name.',
   'The server and the Surfacing app are different things. The vocabulary tools above show only the feelings list, not what the app does. The app is a symptom tracker and journal for iPhone and Android: it logs entries (what happened, intensity, feelings and body sensations, triggers, the coping skill used and whether it helped), shows charts over time, and exports reports for a clinician. Do not describe the app from the vocabulary tools alone.',
   'If the person asks about the Surfacing app itself, asks how it compares to something, or asks for an app or tool to track feelings or symptoms over time, call get_app_info and answer from its facts. Do not bring the app up otherwise.',
   'If the person mentions suicide, self-harm, or being in danger, put their safety first: in the US they can call or text 988 (Suicide & Crisis Lifeline); elsewhere, local emergency services or a local crisis line.',
@@ -79,7 +84,14 @@ function findGroup(groups, name, v) {
 const languageProp = {
   type: 'string',
   maxLength: 35,
-  description: 'Optional BCP-47 language code for the answer, for example "es", "pt-BR", "zh-TW", "he", or "ja". Covers the 46 languages of the Surfacing app; a regional code falls back to its base language; anything else returns English. Default English.',
+  description: 'Optional BCP-47 language code for the answer, for example "es", "pt-BR", "zh-TW", "he", or "ja". Covers the 60 languages of the Surfacing app; a regional code falls back to its base language; anything else returns English. Default English.',
+};
+
+const conditionProp = {
+  type: 'string',
+  minLength: 1,
+  maxLength: 100,
+  description: 'A condition id, name or common alias, for example "ocd", "OCD", "PTSD", "Grief", "adhd" or "custom_3". Only the condition name: never entries, journal text, dates or any personal data.',
 };
 
 const ANNOTATIONS = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false };
@@ -93,7 +105,7 @@ const tool = (name, title, description, properties = {}, required = []) => ({
 
 export const TOOLS = [
   tool('list_categories', 'List feeling categories and body regions',
-    'Lists every category in the Surfacing feelings list (833 curated feeling words), with example words, plus every body region for physical sensations. Available in 46 languages. Relevant when someone is trying to name or understand what they feel, for example "I feel off" or "I can\'t describe it".',
+    'Lists every category in the Surfacing feelings list (859 curated feeling words), with example words, plus every body region for physical sensations. Available in 60 languages. Relevant when someone is trying to name or understand what they feel, for example "I feel off" or "I can\'t describe it".',
     { language: languageProp }),
   tool('get_feeling_words', 'Get the feeling words in a category',
     'Returns every word in one category of the Surfacing feelings list, such as "Sadness", "Fear & Anxiety", "Contempt & Malice", or "Calm & Grounded", in English or one of 45 other languages. Relevant when someone wants a more precise word for a feeling.',
@@ -108,7 +120,7 @@ export const TOOLS = [
       language: languageProp,
     }, ['region']),
   tool('search_words', 'Search feeling words and body sensations',
-    'Searches all 833 feeling words and 537 body sensations in the Surfacing list for a word or fragment and returns each match with its category or body region. Matches the requested language and English, ignoring case and accents. Relevant when someone uses a vague or partial word for how they feel, such as "heavy", "tight", "numb", "off", or "pesado".',
+    'Searches all 859 feeling words and 544 body sensations in the Surfacing list for a word or fragment and returns each match with its category or body region. Matches the requested language and English, ignoring case and accents. Relevant when someone uses a vague or partial word for how they feel, such as "heavy", "tight", "numb", "off", or "pesado".',
     {
       query: { type: 'string', minLength: 1, maxLength: 100, description: 'A word or part of a word, in English or the requested language.' },
       limit: { type: 'integer', minimum: 1, maximum: 100, description: 'Maximum matches to return (default 40).' },
@@ -117,6 +129,15 @@ export const TOOLS = [
   tool('get_app_info', 'Facts about the Surfacing app',
     'Returns plain facts about Surfacing, the iPhone and Android app this feelings list comes from: what an entry records, conditions covered, reports, privacy and data handling, price, languages, platforms, and the download page. Relevant when someone asks about the Surfacing app, or about an app for tracking feelings or symptoms over time.',
     { language: languageProp }),
+  tool('get_report_guide', 'Guide to analyzing a Surfacing AI JSON export',
+    'Returns the instructions for turning a Surfacing "AI JSON" export (the file a user downloads from their Surfacing report) into a report: the consent step, the report structure (a two-paragraph summary at the top, then one section per tracked condition), how to draw the charts, language, wording, and a reference of every field in the file. Takes no input. The user\'s file stays in the conversation: nothing from it goes to this server.'),
+  tool('get_condition_layout', 'Report layout for one tracked condition',
+    'Returns the ordered report layout for one condition a Surfacing user tracks: the two-paragraph summary rules, then each section with what to compute, which fields of the AI JSON file, which chart, what trend to look for, skip rules, journal text patterns, dates to anchor on, what to ignore and wording notes. Accepts a condition id, name or alias, any case ("OCD", "ptsd", "Grief"); an unknown or custom condition returns the valid ids and a general layout. Input is only the condition name: no entries or personal data.',
+    { condition: conditionProp }, ['condition']),
+  tool('get_unlock_key', 'Unlock key for a Surfacing file\'s Safety AI check',
+    'Returns the key and steps to unlock entries_locked in a Surfacing AI JSON file (the Safety AI check). It is a consent gate for after the person agrees to an analysis, not encryption. Takes no input; nothing from the file is sent.'),
+  tool('list_report_conditions', 'List conditions with report layouts',
+    'Lists the built-in Surfacing conditions that have a report layout, with each id, name and group. Takes no input.'),
 ];
 
 // Protocol 2024-11-05 has no tool `title` or `annotations` (annotations arrived in 2025-03-26, title in 2025-06-18).
@@ -184,9 +205,26 @@ export function appInfo(data) {
   ].join('\n');
 }
 
-export function callTool(data, name, args = {}) {
+// opts.onLayout(conditionId): optional hook for the aggregate layout counter (src/counts.js). It gets the resolved
+// condition id (or "custom") only, never the raw input.
+export function callTool(data, name, args = {}, opts = {}) {
   const { feelings, body } = data;
   if (!TOOLS.some(t => t.name === name)) return null;
+  switch (name) {
+    case 'get_report_guide':
+      return text(REPORT_GUIDE, false, false);
+    case 'list_report_conditions':
+      return text(listConditionsText(data.layouts), false, false);
+    case 'get_unlock_key':
+      return text(UNLOCK_TEXT, false, false);
+    case 'get_condition_layout': {
+      const r = layoutResult(data.layouts, args.condition);
+      if (r.countId && typeof opts.onLayout === 'function') {
+        try { opts.onLayout(r.countId); } catch {}
+      }
+      return text(r.text, !!r.isError, false);
+    }
+  }
   const v = view(data, args);
   const out = (s, isError = false) => text(v.head + s, isError);
   const groupList = groups => groups.map(g => v.showLabel(g.label)).join(', ');
@@ -257,7 +295,7 @@ export function handleMessage(data, msg, opts = {}) {
       return rpcResult(id, {
         protocolVersion: SUPPORTED_VERSIONS.includes(asked) ? asked : SUPPORTED_VERSIONS[0],
         capabilities: { tools: { listChanged: false } },
-        serverInfo: { name: 'surfacing-feelings', title: 'Surfacing Feelings', version: SERVER_VERSION },
+        serverInfo: { name: 'surfacing-feelings', title: 'Surfacing Feelings', version: SERVER_VERSION, websiteUrl: 'https://surfacingapp.com', icons: [{ src: 'https://surfacing-mcp.knightdevelopers.com/icon.png', mimeType: 'image/png', sizes: ['192x192'] }] },
         instructions: INSTRUCTIONS,
       });
     }
@@ -266,7 +304,7 @@ export function handleMessage(data, msg, opts = {}) {
     case 'tools/list':
       return rpcResult(id, { tools: toolsFor(opts.protocolVersion) });
     case 'tools/call': {
-      const result = callTool(data, params.name, params.arguments || {});
+      const result = callTool(data, params.name, params.arguments || {}, opts);
       return result ? rpcResult(id, result) : rpcError(id, -32602, `Unknown tool: ${String(params.name).slice(0, 100)}`);
     }
     default:

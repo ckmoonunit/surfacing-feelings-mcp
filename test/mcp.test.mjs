@@ -3,7 +3,10 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { handleMessage, callTool, TOOLS, resolveLanguage, toolsFor } from '../src/mcp.js';
 
-const data = JSON.parse(readFileSync(new URL('../src/data.json', import.meta.url)));
+const data = {
+  ...JSON.parse(readFileSync(new URL('../src/data.json', import.meta.url))),
+  layouts: JSON.parse(readFileSync(new URL('../src/layouts.json', import.meta.url))),
+};
 const call = (name, args) => callTool(data, name, args);
 const textOf = r => r.content[0].text;
 
@@ -112,7 +115,7 @@ test('language codes resolve like the app: exact, alias, region -> base, unknown
   const xx = resolveLanguage(data, 'xx-YY');
   assert.equal(xx.code, 'en');
   assert.match(xx.note, /not one of the app's languages/);
-  assert.equal(data.languages.length + 1, 46, '46 app languages including English');
+  assert.equal(data.languages.length + 1, 60, '60 app languages including English');
 });
 
 test('unknown language answers in English with the note, not an error', () => {
@@ -161,9 +164,9 @@ test('get_app_info returns flat facts, counted from the data, with no promotion'
   assert.match(t, /SQLCipher/);
   assert.match(t, /not a medical device/);
   assert.match(t, /https:\/\/surfacingapp\.com\/download\.html/);
-  assert.match(t, /Conditions \(45 built in, in 10 groups/);
-  assert.match(t, /833 feeling words in 22 categories and 537 body sensations in 18 body regions/);
-  assert.match(t, /Languages \(46\)/);
+  assert.match(t, /Conditions \(47 built in, in 10 groups/);
+  assert.match(t, /859 feeling words in 22 categories and 544 body sensations in 18 body regions/);
+  assert.match(t, /Languages \(60\)/);
   assert.match(t, /Grief \/ Bereavement/);
   assert.match(t, /PTSD \/ Complex PTSD/);
   assert.match(t, /Crisis lines: Settings lists crisis lines/);
@@ -182,6 +185,7 @@ test('results carry no request ids, timestamps or internal identifiers', () => {
     const t = textOf(call(name, { category: 'Sadness', region: 'Stomach', query: 'sad' }));
     assert.ok(!t.includes('abc-123'));
     assert.ok(!t.includes(data.source), `${name} leaks the build hash`);
+    assert.ok(!t.includes(data.layouts.source), `${name} leaks the layouts build hash`);
     assert.doesNotMatch(t, /\d{4}-\d{2}-\d{2}T\d{2}:/, `${name} carries a timestamp`);
   }
 });

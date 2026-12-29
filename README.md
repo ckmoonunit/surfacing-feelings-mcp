@@ -1,11 +1,28 @@
+<img src="assets/logo-400.png" alt="Surfacing app icon" width="96" height="96">
+
 # surfacing-mcp
 
 [![Surfacing Feelings MCP server on Glama](https://glama.ai/mcp/connectors/com.surfacingapp/feelings/badges/score.svg)](https://glama.ai/mcp/connectors/com.surfacingapp/feelings)
 
-The Surfacing feelings vocabulary as a remote MCP server: 833 feeling words in 22 categories and
-537 body sensations in 18 regions, so AI assistants can help people name what they feel, in all 46
+The Surfacing feelings vocabulary as a remote MCP server: 859 feeling words in 22 categories and
+544 body sensations in 18 regions, so AI assistants can help people name what they feel, in all 60
 languages the app ships (optional `language` argument, BCP-47). A fifth tool, `get_app_info`, returns
 plain facts about the app for when a user asks about it. Read-only and stateless. It stores nothing and logs nothing.
+
+## Tools
+- `list_categories`, `get_feeling_words`, `get_body_sensations`, `search_words` (optional `language`): the feelings vocabulary.
+- `get_app_info` (optional `language`): flat facts about the app.
+- `get_report_guide` (no input): how a chatbot turns a Surfacing "AI JSON" export into a report: consent step, report
+  structure (two-paragraph summary on top, then a section per tracked condition), charts, language, wording, and a
+  reference of every field in the file.
+- `get_condition_layout` (`condition`: id, name or alias, any case, max 100 chars): the ordered report layout for one
+  condition. Shared aliases (SAD, ASD, diabetes) answer with the choices; unknown or custom conditions get the id list
+  plus a general layout.
+- `list_report_conditions` (no input): the 47 condition ids, names and groups.
+
+The report tools return HOW to analyze and lay out the data. The chatbot does all the work on its own side with the
+user's file. Tool inputs never carry user data: the only input is a condition id or name, and the tool descriptions
+and instructions tell the AI not to send entries, journal text or any personal data.
 
 - Endpoint: https://surfacing-mcp.knightdevelopers.com/mcp (Streamable HTTP, no auth)
 - Docs page: https://surfacingapp.com/mcp.html
@@ -26,7 +43,13 @@ table). Never hand-edit it. It pulls:
 - the language list (codes, aliases like zh-TW, no, tl, iw) from `src/i18n/i18n.ts`,
 - the condition list for `get_app_info` from `src/types/index.ts` CONDITION_GROUPS.
 
-Bundle size (v1.1.0): 3.39 MB raw, 836 KB gzip (Cloudflare free limit: 3 MB compressed). If it ever nears the
+`src/layouts.json` is GENERATED too (`npm run build-layouts`; `npm run build-data` runs it after data.json). It pulls
+`docs/ai-layout-panel/<condition_id>.md` from the app repo (one per CONDITION_GROUPS id, kept as written, minus the
+internal "## Panel disagreements" block) and the ids, names, groups and CONDITION_ALIASES from `src/types/index.ts`.
+The build fails on a missing layout, an orphan layout, or any em or en dash.
+
+Bundle size (v1.1.0): 3.39 MB raw, 836 KB gzip. With the report layouts (branch analysis-tools, 2026-12-29):
+4.44 MB raw, 1.18 MB gzip (Cloudflare free limit: 3 MB compressed). If it ever nears the
 limit, split translations per language.
 
 ## get_app_info facts
@@ -35,6 +58,12 @@ Every line in `appInfo()` (src/mcp.js) was checked on 2026-12-11 against the app
 (app repo marketing/store/v1/text/en.md). Directory policy: flat facts only, no adjectives, no calls to
 action; the tool description stays descriptive; the "only when asked" rule lives in the initialize instructions.
 Never "HIPAA compliant" or "HIPAA" alone: always "HIPAA-aligned".
+
+## Optional layout counter (OFF)
+`src/counts.js` can keep one aggregate number per UTC day per condition id (how often each layout was asked for):
+no IP, headers, request body, user agent or time of day, and never the raw input. It runs only when the var
+`COUNT_LAYOUTS = "1"` AND a D1 binding `LAYOUT_COUNTS` (table: migrations/0001_layout_counts.sql) both exist.
+Neither is set. It stays off until privacy.html section 8 says the server keeps these counts.
 
 ## Usage
 ```
@@ -55,12 +84,3 @@ Registry versions are permanent. Test before publishing. The registry login JWT 
 
 ## Status
 Deployed 2026-10-01. v1.1.0 (languages + get_app_info) built and tested on branch v1.1-langs, NOT deployed: the operator picks the deploy time.
-
-## Listed on
-- [Glama](https://glama.ai/mcp/connectors/com.surfacingapp/feelings): browse the tools, check the quality score, and try the server online with the [MCP Inspector](https://glama.ai/mcp/inspector) before you connect it.
-- [Official MCP Registry](https://registry.modelcontextprotocol.io/) as `com.surfacingapp/feelings`
-- Claude connectors directory
-- [ChatGPT plugins](https://chatgpt.com/plugins/plugin_asdk_app_6b1c40d76f2c81919ba6048668a614c2): published by Knight Developers LLC; click Connect in ChatGPT.
-
-## License
-Copyright Knight Developers LLC. All rights reserved. The source is public so the server can be read and audited.

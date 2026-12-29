@@ -5,7 +5,8 @@
   "type": "module",
   "description": "Surfacing feelings vocabulary as a remote MCP server (Cloudflare Worker). Read-only, stores nothing.",
   "scripts": {
-    "build-data": "node scripts/build-data.mjs",
+    "build-data": "node scripts/build-data.mjs && node scripts/build-layouts.mjs",
+    "build-layouts": "node scripts/build-layouts.mjs",
     "test": "node --test test/*.test.mjs",
     "dev": "npx wrangler dev",
     "deploy": "npm run build-data && npm test && npx wrangler deploy",

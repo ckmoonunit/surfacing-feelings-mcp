@@ -10,3 +10,8 @@ routes = [{ pattern = "surfacing-mcp.knightdevelopers.com", custom_domain = true
 # (KV, D1, R2, Durable Objects). The server stores nothing by design.
 [observability]
 enabled = false
+
+# Aggregate layout counter (src/counts.js): OFF. Stays "0" and there is NO LAYOUT_COUNTS binding until
+# privacy.html section 8 says the server keeps per-day, per-condition counts (NEED-TO-DO.md).
+[vars]
+COUNT_LAYOUTS = "0"

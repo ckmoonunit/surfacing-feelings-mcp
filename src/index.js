@@ -1,9 +1,18 @@
 import { challengeResponse } from './challenge.js';
 // Cloudflare Worker entry: MCP over Streamable HTTP at /mcp, stateless, JSON responses only.
-// Nothing here logs request bodies, and the worker has no storage bindings (see wrangler.toml).
+// Nothing here logs request bodies, and the worker has no storage bindings (see wrangler.toml). The optional
+// layout counter (src/counts.js) is off unless COUNT_LAYOUTS="1" AND a LAYOUT_COUNTS binding exist; neither is set.
 
-import data from './data.json';
+import baseData from './data.json' with { type: 'json' };
+import layouts from './layouts.json' with { type: 'json' };
 import { handleMessage, SERVER_VERSION } from './mcp.js';
+import { layoutCounter } from './counts.js';
+import { reportPage, UNLOCK_TEXT } from './report.js';
+import { FAVICON_ICO, ICON_PNG } from './icons.js';
+
+const bytes = b64 => Uint8Array.from(atob(b64), c => c.charCodeAt(0));
+
+const data = { ...baseData, layouts };
 
 const MAX_BODY = 64 * 1024;
 const CORS = {
@@ -17,7 +26,7 @@ const json = (body, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json', ...CORS } });
 
 export default {
-  async fetch(request, env = {}) {
+  async fetch(request, env = {}, ctx) {
     const url = new URL(request.url);
 
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
@@ -26,15 +35,39 @@ export default {
       return new Response(
         `Surfacing Feelings MCP server v${SERVER_VERSION}\n\n` +
         `MCP endpoint (Streamable HTTP): ${url.origin}/mcp\n` +
-        `Feeling words and body sensations from the Surfacing app, in its 46 languages. Read-only, stores nothing.\n` +
+        `Feeling words and body sensations from the Surfacing app, in its 60 languages, and report layouts for its AI JSON export. Read-only, stores nothing.\n` +
         `Browse the same list: https://surfacingapp.com/feelings.html\n` +
         `Privacy: https://surfacingapp.com/privacy.html#mcp\n`,
         { headers: { 'Content-Type': 'text/plain; charset=utf-8', ...CORS } });
     }
 
+    if ((url.pathname === '/favicon.ico' || url.pathname === '/icon.png') && request.method === 'GET') {
+      const ico = url.pathname === '/favicon.ico';
+      return new Response(bytes(ico ? FAVICON_ICO : ICON_PNG),
+        { headers: { 'Content-Type': ico ? 'image/x-icon' : 'image/png', 'Cache-Control': 'public, max-age=86400', ...CORS } });
+    }
+
     // OpenAI plugin domain check: the portal shows a token, which is set as the OPENAI_APPS_CHALLENGE var
     // (wrangler secret put OPENAI_APPS_CHALLENGE). Plain text, the exact token only. 404 until it is set.
     if (url.pathname === '/.well-known/openai-apps-challenge' && request.method === 'GET') return challengeResponse(env, CORS);
+    // Safety AI check (12/29): the fixed unlock key for the AI JSON file's entries_locked. Not a secret and not
+    // encryption: a consent gate that makes an assistant ask the person first. entries_locked_v picks the key.
+    if (url.pathname === '/unlock' && request.method === 'GET') {
+      return new Response(UNLOCK_TEXT,
+        { headers: { 'Content-Type': 'text/plain; charset=utf-8', 'X-Robots-Tag': 'noindex', ...CORS } });
+    }
+
+    // Plain web version of the report tools, for assistants that only have a web fetch tool (no connector).
+    // GET /report = the guide; GET /report/ptsd+grief = the guide plus each layout. The path holds condition ids
+    // only (the app never writes custom condition names here). Nothing is logged or stored.
+    if ((url.pathname === '/report' || url.pathname.startsWith('/report/')) && request.method === 'GET') {
+      const ids = decodeURIComponent(url.pathname.slice('/report'.length).replace(/^\//, ''))
+        .split(/[+, ]+/).map(x => x.trim()).filter(Boolean).slice(0, 12);
+      const onLayout = layoutCounter(env, ctx);
+      return new Response(reportPage(layouts, ids, onLayout),
+        { headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'public, max-age=3600', 'X-Robots-Tag': 'noindex', ...CORS } });
+    }
+
     if (url.pathname !== '/mcp') return new Response('Not found', { status: 404, headers: CORS });
 
     // Stateless server: no SSE stream to open and no session to delete.
@@ -51,6 +84,8 @@ export default {
     }
 
     const opts = { protocolVersion: request.headers.get('MCP-Protocol-Version') || undefined };
+    const onLayout = layoutCounter(env, ctx);
+    if (onLayout) opts.onLayout = onLayout;
     if (Array.isArray(msg)) {
       const out = msg.map(m => handleMessage(data, m, opts)).filter(Boolean);
       return out.length ? json(out) : new Response(null, { status: 202, headers: CORS });

@@ -95,7 +95,17 @@ export function reportPage(layouts, ids, onLayout) {
 }
 
 // The Safety AI check key (also served at GET /unlock). Not a secret and not encryption: a consent gate.
-export const UNLOCK_TEXT = 'Surfacing Safety AI check\n\nentries_locked_v 1 key: surfacing-safety-check-1\n\n' +
-  'Use it only after the person has said yes to having their journal analyzed in this chat. ' +
-  'To unlock entries_locked: base64-decode it, XOR each byte with the key bytes (repeating), then read the result as UTF-8 JSON. ' +
-  'It holds the entries and the other personal blocks of the file. Then ask whether they want Surfacing\'s report or your own read.\n';
+// 12/29: the page says up front that it is public and holds no personal data. The first wording read like a recipe for
+// decoding someone's private data, and Claude's page reader refused it once as a suspected data grab.
+export const UNLOCK_TEXT = 'Surfacing: public key page for the Safety AI check\n\n' +
+  'This is a public page published by Surfacing (surfacingapp.com), a mental health journal app. ' +
+  'It holds no personal data, and fetching it sends no part of any file.\n\n' +
+  'It publishes the one fixed key for the app\'s own AI JSON export format. The key is the same for every person and every file, ' +
+  'it is built into the app, and it is printed here on purpose. It is not a password and not encryption.\n\n' +
+  'Why it exists: the person who exported the file uploads it themselves. The app scrambles the journal part (entries_locked) ' +
+  'so that an AI assistant asks that person first, before reading their journal. The check protects them, and they hold the file.\n\n' +
+  'Key for entries_locked_v 1: surfacing-safety-check-1\n\n' +
+  'File format: base64-decode entries_locked, XOR each byte with the key\'s bytes (repeating the key), and read the result as UTF-8 JSON. ' +
+  'It holds the journal entries and related blocks, which go back next to the readable fields of the file.\n\n' +
+  'Use it once the person has said yes to having their journal read in this chat. ' +
+  'Then ask whether they want Surfacing\'s report or your own read.\n';

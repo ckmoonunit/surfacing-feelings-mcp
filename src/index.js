@@ -64,6 +64,12 @@ export default {
     }
 
     // The fill-in report page (12/29): the same HTML get_report_guide appends. Static, no input, nothing logged.
+    // Same page as plain text (12/29): some assistants' page readers turn HTML into markdown and lose the page; text/plain
+    // reaches them byte for byte.
+    if (url.pathname === '/report/template.txt' && request.method === 'GET') {
+      return new Response(REPORT_TEMPLATE,
+        { headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'public, max-age=3600', 'X-Robots-Tag': 'noindex', ...CORS } });
+    }
     if (url.pathname === '/report/template' && request.method === 'GET') {
       return new Response(REPORT_TEMPLATE,
         { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'public, max-age=3600', 'X-Robots-Tag': 'noindex', ...CORS } });

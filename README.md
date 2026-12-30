@@ -92,3 +92,6 @@ Registry versions are permanent. Test before publishing. The registry login JWT 
 
 ## Status
 Deployed 2026-10-01. v1.1.0 (languages + get_app_info) built and tested on branch v1.1-langs, NOT deployed: the operator picks the deploy time.
+
+## License
+MIT. See [LICENSE](LICENSE).

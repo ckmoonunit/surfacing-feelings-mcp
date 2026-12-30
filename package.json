@@ -1,6 +1,7 @@
 {
   "name": "surfacing-mcp",
   "version": "1.0.0",
+  "license": "MIT",
   "private": true,
   "type": "module",
   "description": "Surfacing feelings vocabulary as a remote MCP server (Cloudflare Worker). Read-only, stores nothing.",
